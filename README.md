@@ -5,7 +5,7 @@ Text diff
 
 ### 使用者影响
 
-升级到 Calcit 和 `@calcit/procs` **0.46.0** 后，请重新安装依赖、编译并刷新。文本输入、Run 输出、原 Map 存档和页面 HUD 继续适用。 应用操作和 Reel 控制通过 `ResolvedOp` union 区分。Reel 面板直接接收独立控制回调，原存档结构保持兼容。
+升级到 Calcit 和 `@calcit/procs` **0.51.0** 后，请重新安装依赖、编译并刷新。文本输入、Run 输出、原 Map 存档和页面 HUD 继续适用。 应用操作和 Reel 控制通过 `ResolvedOp` union 区分。Reel 面板直接接收独立控制回调，原存档结构保持兼容。
 
 Reel 使用 `State<Op, Store>`。业务更新器接收具名操作。状态路径和顶层状态键统一使用 `CursorKey = Tag | String | Number`，已有 Map 或 Struct 存档仍在恢复时校验。 状态更新使用保持根 Map 类型的 Respo 接口，空路径与混合键行为不变。恢复成功后才注册离页保存。
 
