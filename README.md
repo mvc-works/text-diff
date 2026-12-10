@@ -9,7 +9,7 @@ Text diff
 
 Reel 使用 `State<Op, Store>`。业务更新器接收具名操作。状态路径和顶层状态键统一使用 `CursorKey = Tag | String | Number`，已有 Map 或 Struct 存档仍在恢复时校验。 状态更新使用保持根 Map 类型的 Respo 接口，空路径与混合键行为不变。恢复成功后才注册离页保存。
 
-正式依赖为 Respo **0.20.5**、Reel **0.11.16**、Markdown **0.9.14**、UI **0.16.11**、JS-FFI **0.2.31**，传递 Router **0.12.23**。
+正式依赖为 Respo **0.20.7**、Reel **0.11.18**、Markdown **0.9.17**、UI **0.16.12**、JS-FFI **0.2.34**，传递 Router **0.12.24**。
 
 ### Workflow
 
