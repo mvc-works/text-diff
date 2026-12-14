@@ -40,10 +40,10 @@ test('cursor updates preserve content', () => {
     assert.equal(read(nested, tags.data), false);
     assert.equal(read(keyed, tags.content), 'keep');
     const root = apply(populated, tags.states, c._$L_(key), false);
-    const restored = decode_store(c.parse_cirru_edn(c.format_cirru_edn(c._$n_struct_$o_to_map(root))));
+    const restored = decode_store(c.parse_cirru_edn(c.format_cirru_edn(c._$n__$M_(tags.content, read(root, tags.content), tags.states, read(root, tags.states)))));
     assert.equal(read(read(read(restored, tags.states), key), tags.data), false);
   }
-  assert.throws(() => apply(populated, tags.states, c._$L_(tags.editor, false), c._$n__$M_()), /CursorKey|declared type/);
+  assert.throws(() => decode_store(c.parse_cirru_edn("{} (:content |x) (:states $ {} (false ({})))")), /CoordKey/);
 });
 
 test('typed Reel control toggles the panel without adding an edit', () => {

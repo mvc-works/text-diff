@@ -24,11 +24,11 @@
                     hint-fn $ Fn respo.schema/RespoEvent
                       Fn text-diff.schema/Op $ -> Unit
                       -> Unit
-                    let
-                        value $ :value e
-                      if (string? value)
+                    match
+                      js-value:as-string $ js-value:from $ :value e
+                      (:some value)
                         d! $ text-diff.schema/Op :content value
-                        raise |Expected-string-input-value
+                      (:none) (raise |Expected-string-input-value)
                 space-x 8
                 div
                   {} $ :style ui/expand
@@ -48,7 +48,7 @@
           :schema $ quote $ Fn (reel.typed/State text-diff.schema/Op text-diff.schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
-            :features :io :state
+            :features :io :js-ffi :state
             :open :reflect
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns text-diff.comp.container
@@ -120,7 +120,7 @@
             match
               browser/storage-get $ .unwrap $ get config/site :storage-key
               (:some raw)
-                dispatch! $ schema/Op :hydrate-storage $ schema/decode-store (parse-cirru-edn raw)
+                dispatch! $ schema/Op :hydrate-storage $ schema/decode-store (parse-cirru-edn-as raw schema/PersistedStore)
               (:none) &unit
             browser/add-event-listener! |beforeunload $ fn (event) (persist-storage!)
             println "|App started."
@@ -137,23 +137,33 @@
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
-            browser/storage-set!
-              .unwrap $ get config/site :storage-key
-              format-cirru-edn $ &struct:to-map $ :store @*reel
+            let
+                current-store $ :store @*reel
+                payload $ assert-type
+                  {}
+                    :content $ :content current-store
+                    :states $ :states current-store
+                  Map respo.schema/CoordKey respo.schema/StateValue
+              browser/storage-set!
+                .unwrap $ get config/site :storage-key
+                format-cirru-edn payload
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev)
-                  hint-fn $ Fn (typed/State schema/Op schema/Store) (typed/State schema/Op schema/Store) (-> Unit)
-                  render-app!
-                  , &unit
-                reset! *reel $ typed/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+            let
+                hud $ js-cast hud! $ Fn String String (-> Unit)
+                err-val $ js-value:from build-errors
+              if (js-value:nullish? err-val)
+                do (remove-watch! *reel :changes) (clear-cache!)
+                  add-watch! *reel :changes $ fn (reel prev)
+                    hint-fn $ Fn (typed/State schema/Op schema/Store) (typed/State schema/Op schema/Store) (-> Unit)
+                    render-app!
+                    , &unit
+                  reset! *reel $ typed/refresh updater @*reel schema/store
+                  hud |ok~ |Ok
+                hud |error $ .unwrap-or (js-value:as-string err-val) "|Build error"
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -194,26 +204,39 @@
           :schema $ quote UnionDef
         'Op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum Op
-            :states (List text-diff.schema/CursorKey) Dynamic
+            :states (List respo.schema/CoordKey) respo.schema/StateValue
             :content String
             :hydrate-storage text-diff.schema/Store
           :examples $ []
           :schema $ quote EnumDef
+        'PersistedState $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion PersistedState Bool Number String Tag (List text-diff.schema/PersistedState) (Map respo.schema/CoordKey text-diff.schema/PersistedState)
+          :examples $ []
+        'PersistedStore $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defstruct PersistedStore
+            :states $ Map respo.schema/CoordKey text-diff.schema/PersistedState
+            :content String
+          :examples $ []
+          :schema $ quote StructDef
         'ResolvedOp $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion ResolvedOp text-diff.schema/Op reel.typed/Control
           :examples $ []
           :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store
-            :states $ Map text-diff.schema/CursorKey Dynamic
+            :states $ Map respo.schema/CoordKey respo.schema/StateValue
             :content String
           :examples $ []
           :schema $ quote StructDef
         'decode-store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-store (data)
-            decode-map-as
-              if (struct? data) (&struct:to-map data) data
-              , text-diff.schema/Store
+            let
+                raw $ decode-map-as
+                  match (try-struct->map data)
+                    (:some m) m
+                    (:none) data
+                  , text-diff.schema/PersistedStore
+              text-diff.schema/Store :content (:content raw) :states $ :states raw
           :examples $ []
           :schema $ quote $ Fn Input (-> Store) (:generics Input) (:open :decode)
         'store $ %{} 'CodeEntry (:doc |)
