@@ -105,6 +105,7 @@
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (text-diff.schema/Op action)
                 typed/record-op updater @*reel action (generate-id!) (shared/now-ms)
+            render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
@@ -112,10 +113,6 @@
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
-            add-watch! *reel :changes $ fn (r p)
-              hint-fn $ Fn (typed/State schema/Op schema/Store) (typed/State schema/Op schema/Store) (-> Unit)
-              render-app!
-              , &unit
             listen-devtools! |a on-control!
             match
               browser/storage-get $ .unwrap $ get config/site :storage-key
@@ -156,12 +153,9 @@
                 hud $ js-cast hud! $ Fn String String (-> Unit)
                 err-val $ js-value:from build-errors
               if (js-value:nullish? err-val)
-                do (remove-watch! *reel :changes) (clear-cache!)
-                  add-watch! *reel :changes $ fn (reel prev)
-                    hint-fn $ Fn (typed/State schema/Op schema/Store) (typed/State schema/Op schema/Store) (-> Unit)
-                    render-app!
-                    , &unit
+                do (clear-cache!)
                   reset! *reel $ typed/refresh updater @*reel schema/store
+                  render-app!
                   hud |ok~ |Ok
                 hud |error $ .unwrap-or (js-value:as-string err-val) "|Build error"
             , &unit
