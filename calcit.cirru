@@ -21,7 +21,7 @@
                   :placeholder |Content
                   :style $ .merge ui/expand ui/textarea $ {} (:height 320)
                   :on-input $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn text-diff.schema/Op $ -> Unit
                       -> Unit
                     match
@@ -37,7 +37,7 @@
                   button $ {} (:style ui/button)
                     :inner-text $ str |run
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn text-diff.schema/Op $ -> Unit
                         -> Unit
                       println $ :content store
@@ -166,7 +166,7 @@
             render-with! (mount-target)
               fn () $ comp-container @*reel on-control!
               fn (op)
-                hint-fn $ Fn schema/Op $ -> Unit
+                fn-type $ Fn schema/Op $ -> Unit
                 dispatch! op
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
