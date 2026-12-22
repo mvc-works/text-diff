@@ -206,6 +206,7 @@
         'PersistedState $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defunion PersistedState Bool Number String Tag (List text-diff.schema/PersistedState) (Map respo.schema/CoordKey text-diff.schema/PersistedState)
           :examples $ []
+          :schema $ quote UnionDef
         'PersistedStore $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct PersistedStore
             :states $ Map respo.schema/CoordKey text-diff.schema/PersistedState
