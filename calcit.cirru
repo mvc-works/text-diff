@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |text-diff
   :entries $ {} $ :default
-    {} (:description |Browser-app) (:init-fn 'text-diff.main/main!) (:mode :js) (:reload-fn 'text-diff.main/reload!) (:target :browser)
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |respo-markdown.calcit/ |reel.calcit/ |js-ffi/
+    {} (:description |Browser-app) (:init-fn 'text-diff.main/main!) (:reload-fn 'text-diff.main/reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'text-diff.schema/Op
   :files $ {}
     'text-diff.comp.container $ %{} 'FileEntry
@@ -152,7 +152,7 @@
             render-with! (mount-target)
               fn () $ comp-container @*reel on-control!
               fn (op)
-                fn-type $ Fn schema/Op $ -> Unit
+                fn-type $ Fn schema/Op (-> Unit) (:features :io :state)
                 dispatch! op
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'snippets $ %{} 'CodeEntry
